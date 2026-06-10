@@ -1,4 +1,5 @@
 import { detectPlatform } from "../core/adapters";
+import { policyForUrl } from "../core/sitePolicy";
 import { compactText, isLikelyEmptyValue, splitIdentifier } from "../shared/text";
 import type { FieldDescriptor, InputKind, PageScan, PlatformId } from "../shared/types";
 
@@ -24,6 +25,7 @@ export function scanPage(doc: Document = document): PageScan {
     url: doc.location?.href ?? window.location.href,
     title: doc.title,
     platform,
+    policy: policyForUrl(doc.location?.href ?? window.location.href),
     fields,
     scannedAt: new Date().toISOString()
   };

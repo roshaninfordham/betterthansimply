@@ -16,33 +16,17 @@
   },
   "options_page": "options.html",
   "permissions": ["activeTab", "sidePanel", "scripting", "storage", "tabs"],
-  "host_permissions": [
-    "*://*.greenhouse.io/*",
-    "*://*.lever.co/*",
-    "*://*.ashbyhq.com/*",
-    "*://*.myworkdayjobs.com/*",
-    "*://*.workdayjobs.com/*",
-    "*://*.icims.com/*",
-    "*://*.smartrecruiters.com/*",
-    "*://*.jobvite.com/*",
-    "*://*.successfactors.com/*"
-  ],
-  "optional_host_permissions": ["http://*/*", "https://*/*"],
-  "content_scripts": [
-    {
-      "matches": [
-        "*://*.greenhouse.io/*",
-        "*://*.lever.co/*",
-        "*://*.ashbyhq.com/*",
-        "*://*.myworkdayjobs.com/*",
-        "*://*.workdayjobs.com/*",
-        "*://*.icims.com/*",
-        "*://*.smartrecruiters.com/*",
-        "*://*.jobvite.com/*",
-        "*://*.successfactors.com/*"
-      ],
-      "js": ["content/contentScript.js"],
-      "run_at": "document_idle"
-    }
+  "optional_host_permissions": [
+    "https://*.greenhouse.io/*",
+    "https://*.lever.co/*",
+    "https://*.ashbyhq.com/*",
+    "https://*.myworkdayjobs.com/*",
+    "https://*.workdayjobs.com/*",
+    "https://*.icims.com/*",
+    "https://*.smartrecruiters.com/*",
+    "https://*.jobvite.com/*",
+    "https://*.successfactors.com/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
   ]
 }

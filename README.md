@@ -31,3 +31,7 @@ npm run smoke:real:fill
 ```
 
 The fill variant uses a dummy sample profile and only fills selected safe fields.
+
+## Architecture
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the product principles, permission model, site-policy registry, sensitivity classes, and next build phases.

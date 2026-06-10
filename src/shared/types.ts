@@ -60,6 +60,16 @@ export type ConfidenceBand = "high" | "medium" | "low" | "sensitive";
 
 export type PlanAction = "fill" | "review" | "skip" | "unsupported";
 
+export type SensitivityClass = "normal" | "sensitive" | "eeoPrivate" | "dangerous";
+
+export interface SitePolicy {
+  domainPattern: string;
+  autoFillAllowed: boolean | "manual-review";
+  autoSubmitAllowed: boolean;
+  scrapingAllowed: boolean;
+  notes: string;
+}
+
 export interface FieldDescriptor {
   id: string;
   selector: string;
@@ -161,6 +171,7 @@ export interface PlanItem {
   score: number;
   action: PlanAction;
   sensitive: boolean;
+  sensitivity: SensitivityClass;
   reason: string;
   evidence: MatchEvidence[];
 }
@@ -184,6 +195,7 @@ export interface PageScan {
   url: string;
   title: string;
   platform: PlatformId;
+  policy: SitePolicy;
   fields: FieldDescriptor[];
   scannedAt: string;
 }

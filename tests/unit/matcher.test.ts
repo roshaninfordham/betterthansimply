@@ -88,4 +88,23 @@ describe("deterministic fill planning", () => {
     expect(plan.items[0].intent).toBe("documents.resume");
     expect(plan.items[0].action).toBe("unsupported");
   });
+
+  it("classifies attestations as dangerous review-only fields", () => {
+    const plan = createFillPlan(
+      [
+        field({
+          id: "certify",
+          kind: "checkbox",
+          inputType: "checkbox",
+          label: "I certify that all information in this application is true and complete.",
+          selector: "[data-bts-field-id='certify']"
+        })
+      ],
+      sampleProfile,
+      "generic"
+    );
+
+    expect(plan.items[0].sensitivity).toBe("dangerous");
+    expect(plan.items[0].action).not.toBe("fill");
+  });
 });

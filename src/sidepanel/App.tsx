@@ -190,6 +190,7 @@ export function App() {
             <div>
               <strong>{scan?.platform}</strong>
               <span>{activeTab || scan?.title}</span>
+              {scan?.policy && <span>Policy: autofill {String(scan.policy.autoFillAllowed)}, auto-submit {scan.policy.autoSubmitAllowed ? "allowed" : "off"}</span>}
             </div>
           </section>
 

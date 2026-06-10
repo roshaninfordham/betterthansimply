@@ -27,6 +27,9 @@ try {
 
   if (manifest.manifest_version !== 3) throw new Error("Expected Manifest V3.");
   if (!manifest.permissions?.includes("sidePanel")) throw new Error("Missing sidePanel permission.");
+  if (manifest.host_permissions?.length) throw new Error("Host permissions must not be requested at install time.");
+  if (manifest.content_scripts?.length) throw new Error("Static content scripts are disabled to avoid install-time host access.");
+  if (!manifest.optional_host_permissions?.includes("https://*.greenhouse.io/*")) throw new Error("Expected known ATS optional permissions.");
 
   const page = await context.newPage();
   await page.goto(`chrome-extension://${extensionId}/sidepanel.html`);

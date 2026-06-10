@@ -10,7 +10,7 @@ import type {
 import { includesAny, normalizeText, optionMatches } from "../shared/text";
 import { resolveAnswer } from "./answers";
 import { getPlatformAdapter } from "./adapters";
-import { isSensitiveIntent, sensitiveQuestionPatterns } from "./sensitive";
+import { classifySensitivity, sensitiveQuestionPatterns } from "./sensitive";
 
 interface Rule {
   intent: FieldIntent;
@@ -67,7 +67,8 @@ const rules: Rule[] = [
 export function buildPlanItem(field: FieldDescriptor, profile: CandidateProfile): PlanItem {
   const classification = classifyField(field, profile);
   const answer = resolveAnswer(classification.intent, field, profile);
-  const sensitive = classification.sensitive || answer.savedAnswer?.sensitive === true;
+  const sensitivity = answer.savedAnswer?.sensitive === true && classification.sensitivity === "normal" ? "sensitive" : classification.sensitivity;
+  const sensitive = sensitivity !== "normal";
   const unsupported = field.kind === "file" || classification.intent === "documents.resume" || classification.intent === "documents.coverLetter";
   const hasValue = typeof answer.value === "string" && answer.value.trim().length > 0;
   const optionValue = hasValue && answer.value ? resolveOptionValue(field, answer.value) : undefined;
@@ -95,6 +96,7 @@ export function buildPlanItem(field: FieldDescriptor, profile: CandidateProfile)
     score: classification.score,
     action,
     sensitive,
+    sensitivity,
     reason: reasonFor(action, confidence, classification.intent, hasValue, unsupported, sensitive, field),
     evidence: [...classification.evidence, ...answer.evidence.map((text) => ({ source: "savedAnswer" as const, text }))]
   };
@@ -103,7 +105,7 @@ export function buildPlanItem(field: FieldDescriptor, profile: CandidateProfile)
 function classifyField(
   field: FieldDescriptor,
   profile: CandidateProfile
-): { intent: FieldIntent; score: number; sensitive: boolean; evidence: MatchEvidence[] } {
+): { intent: FieldIntent; score: number; sensitivity: ReturnType<typeof classifySensitivity>; evidence: MatchEvidence[] } {
   const labelText = normalizeText(field.label);
   const nameText = normalizeText(`${field.name ?? ""} ${field.placeholder ?? ""} ${field.ariaLabel ?? ""}`);
   const contextText = normalizeText(field.context);
@@ -116,7 +118,7 @@ function classifyField(
     return {
       intent: "contact.email",
       score: 99,
-      sensitive: false,
+      sensitivity: "normal",
       evidence: [{ source: "type", text: "input[type=email]" }]
     };
   }
@@ -125,7 +127,7 @@ function classifyField(
     return {
       intent: "contact.phone",
       score: 98,
-      sensitive: false,
+      sensitivity: "normal",
       evidence: [{ source: "type", text: "input[type=tel]" }]
     };
   }
@@ -136,7 +138,7 @@ function classifyField(
     return {
       intent: "custom.savedAnswer",
       score: savedAnswer.sensitive ? 80 : 87,
-      sensitive: savedAnswer.sensitive,
+      sensitivity: savedAnswer.sensitive ? "sensitive" : "normal",
       evidence: [{ source: "savedAnswer", text: savedAnswer.label }]
     };
   }
@@ -172,18 +174,20 @@ function classifyField(
   candidates.sort((left, right) => right.score - left.score);
   const winner = candidates[0];
   if (!winner) {
+    const sensitivity = classifySensitivity("custom.unknown", sensitivityText, contextText);
     return {
       intent: includesAny(sensitivityText, sensitiveQuestionPatterns) ? "custom.unknown" : "custom.unknown",
       score: includesAny(sensitivityText, sensitiveQuestionPatterns) ? 45 : 20,
-      sensitive: includesAny(sensitivityText, sensitiveQuestionPatterns),
+      sensitivity,
       evidence: [{ source: "context", text: field.label || field.context || "No reliable label found" }]
     };
   }
 
+  const sensitivity = classifySensitivity(winner.intent, sensitivityText, contextText);
   return {
     intent: winner.intent,
     score: winner.score,
-    sensitive: isSensitiveIntent(winner.intent) || includesAny(sensitivityText, sensitiveQuestionPatterns),
+    sensitivity,
     evidence: winner.evidence
   };
 }
@@ -227,7 +231,7 @@ function reasonFor(
 ): string {
   if (unsupported) return "File upload requires explicit user selection; browsers block silent file attachment.";
   if (!hasValue) return "No grounded answer exists in the profile or saved answers.";
-  if (sensitive) return "Sensitive field. It can be filled only after explicit user approval.";
+  if (sensitive) return "Sensitive or dangerous field. It can be filled only after explicit user approval.";
   if ((field.kind === "select" || field.kind === "radio") && action === "review") {
     return "Could not deterministically match the saved answer to a valid option.";
   }
