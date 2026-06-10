@@ -1,0 +1,39 @@
+{
+  "name": "betterthansimply",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Accuracy-first Chrome extension for verified job application autofill.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && node scripts/build-extension.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "smoke:extension": "npm run build && node scripts/extension-load-smoke.mjs",
+    "smoke:real": "npm run build && node scripts/real-page-smoke.mjs",
+    "smoke:real:fill": "npm run build && node scripts/real-page-smoke.mjs --fill"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "latest",
+    "lucide-react": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@types/chrome": "latest",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "esbuild": "latest",
+    "jsdom": "latest",
+    "playwright": "latest",
+    "typescript": "latest",
+    "vite": "latest",
+    "vitest": "latest"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

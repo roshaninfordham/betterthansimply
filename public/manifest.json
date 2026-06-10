@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "BetterThanSimply",
+  "version": "0.1.0",
+  "description": "Accuracy-first job application autofill with per-field verification and no auto-submit.",
+  "minimum_chrome_version": "116",
+  "action": {
+    "default_title": "BetterThanSimply"
+  },
+  "background": {
+    "service_worker": "background/serviceWorker.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "options_page": "options.html",
+  "permissions": ["activeTab", "sidePanel", "scripting", "storage", "tabs"],
+  "host_permissions": [
+    "*://*.greenhouse.io/*",
+    "*://*.lever.co/*",
+    "*://*.ashbyhq.com/*",
+    "*://*.myworkdayjobs.com/*",
+    "*://*.workdayjobs.com/*",
+    "*://*.icims.com/*",
+    "*://*.smartrecruiters.com/*",
+    "*://*.jobvite.com/*",
+    "*://*.successfactors.com/*"
+  ],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.greenhouse.io/*",
+        "*://*.lever.co/*",
+        "*://*.ashbyhq.com/*",
+        "*://*.myworkdayjobs.com/*",
+        "*://*.workdayjobs.com/*",
+        "*://*.icims.com/*",
+        "*://*.smartrecruiters.com/*",
+        "*://*.jobvite.com/*",
+        "*://*.successfactors.com/*"
+      ],
+      "js": ["content/contentScript.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
